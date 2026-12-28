@@ -1,0 +1,106 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    name: offline unit tests, lint, gate freshness, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.32"
+          enable-cache: true
+      - name: Install pinned Python and locked environment
+        run: |
+          uv python install 3.12
+          uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Offline tests
+        run: uv run pytest -q -m "not live"
+      - name: Gate freshness check
+        run: uv run python experiments/check_gate.py --check
+      - name: Build wheel and sdist
+        run: uv build
+
+  live:
+    name: live real-JiWER tests, full experiment, deterministic canonical report
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.32"
+          enable-cache: true
+      - name: Install pinned Python and locked environment
+        run: |
+          uv python install 3.12
+          uv sync --locked
+      - name: Full test suite including live real-tool tests
+        run: uv run pytest -q
+      - name: Regenerate complete evidence from real pinned runs
+        run: |
+          uv run python experiments/run_experiment.py --seed 1729 \
+            --out-dir .runtime/ci_reports --gate-report .runtime/ci_reports/gate.json
+      - name: Assert regenerated gate and resource targets
+        run: |
+          uv run python - <<'PY'
+          import json
+          from pathlib import Path
+          gate = json.loads(Path(".runtime/ci_reports/gate.json").read_text())
+          assert gate["gate_passed"] and gate["all_success_passed"] and not gate["kill_triggered"], gate
+          scale = json.loads(Path(".runtime/ci_reports/scale.json").read_text())
+          assert scale["utterances"] == 100
+          assert scale["max_words_per_utterance"] <= 8
+          assert scale["scale_seconds"] <= 60.0, scale["scale_seconds"]
+          assert scale["peak_rss_mib"] < 1024.0, scale["peak_rss_mib"]
+          print("live gate passed", scale["scale_seconds"], scale["peak_rss_mib"])
+          PY
+      - name: Canonical report must be byte-identical to checked-in evidence
+        run: cmp reports/canonical_report.json .runtime/ci_reports/canonical_report.json
+      - name: Checked-in gate freshness
+        run: uv run python experiments/check_gate.py --check
+
+  gate:
+    name: gate recomputation and checked-in report integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.32"
+          enable-cache: true
+      - name: Install pinned Python and locked environment
+        run: |
+          uv python install 3.12
+          uv sync --locked
+      - name: Recompute gate from checked-in evidence and verify freshness
+        run: |
+          uv run python experiments/check_gate.py
+          uv run python experiments/check_gate.py --check
+          git diff --exit-code -- reports/
+      - name: Assert gate fields
+        run: |
+          uv run python - <<'PY'
+          import json
+          gate = json.load(open("reports/gate.json", encoding="utf-8"))
+          assert gate["gate_passed"] is True
+          assert gate["all_success_passed"] is True
+          assert gate["kill_triggered"] is False
+          assert all(c["passed"] for c in gate["criteria"])
+          assert not any(k["triggered"] for k in gate["kill_criteria"])
+          print("gate fresh and passed")
+          PY

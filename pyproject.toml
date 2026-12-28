@@ -1,0 +1,50 @@
+[project]
+name = "werboundary"
+version = "0.1.0"
+description = "Exact shared-boundary sensitivity analysis for paired ASR WER rankings, with minimum-removal reversal witnesses."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "Apache-2.0"
+authors = [{ name = "openbenchwork" }]
+dependencies = [
+    "jiwer==4.0.0",
+    "rapidfuzz==3.14.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==8.4.1",
+    "ruff==0.11.2",
+]
+
+[project.scripts]
+werboundary = "werboundary.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/openbenchwork/werboundary"
+
+[build-system]
+requires = ["hatchling>=1.27.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/werboundary"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra"]
+markers = [
+    "live: tests that exercise the real pinned jiwer/rapidfuzz scoring path",
+    "gate: tests that verify checked-in gate evidence",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+exclude = [".runtime", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+
+[tool.uv]
+package = true

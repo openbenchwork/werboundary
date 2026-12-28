@@ -1,0 +1,556 @@
+{
+  "all_success_passed": true,
+  "criteria": [
+    {
+      "description": "On 40 generated eight-utterance comparisons, evaluate all 128 shared partitions per comparison and reproduce the exhaustive minimum and maximum error difference for every boundary-removal count.",
+      "id": "S1",
+      "observed": {
+        "dp_extrema_mismatches": 0,
+        "generated_comparisons": 40,
+        "generated_utterance_counts": [
+          8
+        ],
+        "partition_evaluations": 5120,
+        "partitions_per_comparison": 128
+      },
+      "passed": true,
+      "threshold": "partition_evaluations == 5120 and dp_extrema_mismatches == 0"
+    },
+    {
+      "description": "Solve 12 hand-constructed fixtures comprising four one-boundary reversals, four two-boundary reversals and four impossible reversals.",
+      "id": "S2",
+      "observed": {
+        "category_counts": {
+          "impossible": 4,
+          "one_boundary": 4,
+          "two_boundary": 4
+        },
+        "gold_cases": 12,
+        "minimum_removal_errors": 0
+      },
+      "passed": true,
+      "threshold": "gold_cases == 12 (4/4/4) and minimum_removal_errors == 0"
+    },
+    {
+      "description": "Match JiWER's separate and explicitly contiguous scoring on all 52 comparisons, using integer edit counts as the primary oracle.",
+      "id": "S3",
+      "observed": {
+        "comparisons": 52,
+        "jiwer_count_mismatches": 0,
+        "jiwer_endpoint_checks": 104
+      },
+      "passed": true,
+      "threshold": "jiwer_endpoint_checks == 104 and jiwer_count_mismatches == 0"
+    },
+    {
+      "description": "Replay every reported reversal under the same partition for both systems and reproduce its strict winner. No tied result may be classified as a reversal.",
+      "id": "S4",
+      "observed": {
+        "reported_reversals": 32,
+        "tie_misclassifications": 0,
+        "witness_replay_failures": 0
+      },
+      "passed": true,
+      "threshold": "witness_replay_failures == 0 and tie_misclassifications == 0"
+    },
+    {
+      "description": "Complete a 100-utterance fixture with at most eight words per utterance in 60 seconds and below 1 GiB peak RSS. Repeat the canonical report identically.",
+      "id": "S5",
+      "observed": {
+        "max_words_per_utterance": 8,
+        "peak_rss_mib": 31.691,
+        "repeat_equal": true,
+        "scale_seconds": 0.110857,
+        "utterances": 100
+      },
+      "passed": true,
+      "threshold": "scale_seconds <= 60 and peak_rss_mib < 1024 and repeat_equal == true (100 utterances, max_words_per_utterance <= 8)"
+    }
+  ],
+  "evidence": {
+    "canonical_report_repeat_equal": true,
+    "canonical_report_run_hashes": [
+      "bc986a1e573991110bc80217182c18c90d07dd8856ead19cc159e28df9a02ed7",
+      "bc986a1e573991110bc80217182c18c90d07dd8856ead19cc159e28df9a02ed7"
+    ],
+    "canonical_report_sha256": "bc986a1e573991110bc80217182c18c90d07dd8856ead19cc159e28df9a02ed7",
+    "scale_report_sha256": "7de82986f0d08863272ab48b4860d6a5b2670d7fb3636c2edbe8553c340e176e"
+  },
+  "gate_passed": true,
+  "kill_criteria": [
+    {
+      "description": "Kill on any disagreement with exhaustive enumeration (dp_extrema_mismatches > 0 or exhaustive_partition_mismatches > 0).",
+      "id": "K1",
+      "observed": {
+        "dp_extrema_mismatches": 0,
+        "exhaustive_partition_mismatches": 0
+      },
+      "triggered": false
+    },
+    {
+      "description": "Kill on any disagreement with the JiWER endpoint checks (jiwer_count_mismatches > 0).",
+      "id": "K2",
+      "observed": {
+        "jiwer_count_mismatches": 0
+      },
+      "triggered": false
+    },
+    {
+      "description": "Kill if a claimed reversal requires different segmentation for the two systems (asymmetric_partitions > 0).",
+      "id": "K3",
+      "observed": {
+        "asymmetric_partitions": 0
+      },
+      "triggered": false
+    },
+    {
+      "description": "Kill if the implementation fails to produce a replayable minimum-removal witness or misses either bounded resource target.",
+      "id": "K4",
+      "observed": {
+        "peak_rss_mib": 31.691,
+        "scale_seconds": 0.110857,
+        "scale_within_limits": true,
+        "unwitnessed_min_reversals": 0,
+        "witness_replay_failures": 0
+      },
+      "triggered": false
+    }
+  ],
+  "kill_triggered": false,
+  "pinned_versions": {
+    "jiwer": "4.0.0",
+    "rapidfuzz": "3.14.1"
+  },
+  "reported_reversals": [
+    {
+      "baseline_winner": "A",
+      "comparison_id": "gen-00",
+      "min_removed_boundaries": 1,
+      "removed_boundaries": [
+        3
+      ],
+      "replay_edits_a": 1,
+      "replay_edits_b": 0,
+      "replay_passed": true,
+      "replay_winner": "B",
+      "target_winner": "B"
+    },
+    {
+      "baseline_winner": "A",
+      "comparison_id": "gen-01",
+      "min_removed_boundaries": 2,
+      "removed_boundaries": [
+        0,
+        4
+      ],
+      "replay_edits_a": 1,
+      "replay_edits_b": 0,
+      "replay_passed": true,
+      "replay_winner": "B",
+      "target_winner": "B"
+    },
+    {
+      "baseline_winner": "B",
+      "comparison_id": "gen-04",
+      "min_removed_boundaries": 1,
+      "removed_boundaries": [
+        0
+      ],
+      "replay_edits_a": 0,
+      "replay_edits_b": 1,
+      "replay_passed": true,
+      "replay_winner": "A",
+      "target_winner": "A"
+    },
+    {
+      "baseline_winner": "A",
+      "comparison_id": "gen-05",
+      "min_removed_boundaries": 1,
+      "removed_boundaries": [
+        1
+      ],
+      "replay_edits_a": 1,
+      "replay_edits_b": 0,
+      "replay_passed": true,
+      "replay_winner": "B",
+      "target_winner": "B"
+    },
+    {
+      "baseline_winner": "A",
+      "comparison_id": "gen-06",
+      "min_removed_boundaries": 2,
+      "removed_boundaries": [
+        2,
+        6
+      ],
+      "replay_edits_a": 1,
+      "replay_edits_b": 0,
+      "replay_passed": true,
+      "replay_winner": "B",
+      "target_winner": "B"
+    },
+    {
+      "baseline_winner": "B",
+      "comparison_id": "gen-09",
+      "min_removed_boundaries": 1,
+      "removed_boundaries": [
+        2
+      ],
+      "replay_edits_a": 0,
+      "replay_edits_b": 1,
+      "replay_passed": true,
+      "replay_winner": "A",
+      "target_winner": "A"
+    },
+    {
+      "baseline_winner": "A",
+      "comparison_id": "gen-10",
+      "min_removed_boundaries": 1,
+      "removed_boundaries": [
+        1
+      ],
+      "replay_edits_a": 1,
+      "replay_edits_b": 0,
+      "replay_passed": true,
+      "replay_winner": "B",
+      "target_winner": "B"
+    },
+    {
+      "baseline_winner": "A",
+      "comparison_id": "gen-11",
+      "min_removed_boundaries": 2,
+      "removed_boundaries": [
+        2,
+        4
+      ],
+      "replay_edits_a": 1,
+      "replay_edits_b": 0,
+      "replay_passed": true,
+      "replay_winner": "B",
+      "target_winner": "B"
+    },
+    {
+      "baseline_winner": "B",
+      "comparison_id": "gen-14",
+      "min_removed_boundaries": 1,
+      "removed_boundaries": [
+        1
+      ],
+      "replay_edits_a": 0,
+      "replay_edits_b": 1,
+      "replay_passed": true,
+      "replay_winner": "A",
+      "target_winner": "A"
+    },
+    {
+      "baseline_winner": "A",
+      "comparison_id": "gen-15",
+      "min_removed_boundaries": 1,
+      "removed_boundaries": [
+        5
+      ],
+      "replay_edits_a": 1,
+      "replay_edits_b": 0,
+      "replay_passed": true,
+      "replay_winner": "B",
+      "target_winner": "B"
+    },
+    {
+      "baseline_winner": "A",
+      "comparison_id": "gen-16",
+      "min_removed_boundaries": 2,
+      "removed_boundaries": [
+        1,
+        5
+      ],
+      "replay_edits_a": 1,
+      "replay_edits_b": 0,
+      "replay_passed": true,
+      "replay_winner": "B",
+      "target_winner": "B"
+    },
+    {
+      "baseline_winner": "B",
+      "comparison_id": "gen-19",
+      "min_removed_boundaries": 1,
+      "removed_boundaries": [
+        6
+      ],
+      "replay_edits_a": 0,
+      "replay_edits_b": 1,
+      "replay_passed": true,
+      "replay_winner": "A",
+      "target_winner": "A"
+    },
+    {
+      "baseline_winner": "A",
+      "comparison_id": "gen-20",
+      "min_removed_boundaries": 1,
+      "removed_boundaries": [
+        5
+      ],
+      "replay_edits_a": 1,
+      "replay_edits_b": 0,
+      "replay_passed": true,
+      "replay_winner": "B",
+      "target_winner": "B"
+    },
+    {
+      "baseline_winner": "A",
+      "comparison_id": "gen-21",
+      "min_removed_boundaries": 2,
+      "removed_boundaries": [
+        2,
+        4
+      ],
+      "replay_edits_a": 1,
+      "replay_edits_b": 0,
+      "replay_passed": true,
+      "replay_winner": "B",
+      "target_winner": "B"
+    },
+    {
+      "baseline_winner": "B",
+      "comparison_id": "gen-24",
+      "min_removed_boundaries": 1,
+      "removed_boundaries": [
+        1
+      ],
+      "replay_edits_a": 0,
+      "replay_edits_b": 1,
+      "replay_passed": true,
+      "replay_winner": "A",
+      "target_winner": "A"
+    },
+    {
+      "baseline_winner": "A",
+      "comparison_id": "gen-25",
+      "min_removed_boundaries": 1,
+      "removed_boundaries": [
+        1
+      ],
+      "replay_edits_a": 1,
+      "replay_edits_b": 0,
+      "replay_passed": true,
+      "replay_winner": "B",
+      "target_winner": "B"
+    },
+    {
+      "baseline_winner": "A",
+      "comparison_id": "gen-26",
+      "min_removed_boundaries": 2,
+      "removed_boundaries": [
+        0,
+        5
+      ],
+      "replay_edits_a": 1,
+      "replay_edits_b": 0,
+      "replay_passed": true,
+      "replay_winner": "B",
+      "target_winner": "B"
+    },
+    {
+      "baseline_winner": "B",
+      "comparison_id": "gen-29",
+      "min_removed_boundaries": 1,
+      "removed_boundaries": [
+        4
+      ],
+      "replay_edits_a": 0,
+      "replay_edits_b": 1,
+      "replay_passed": true,
+      "replay_winner": "A",
+      "target_winner": "A"
+    },
+    {
+      "baseline_winner": "A",
+      "comparison_id": "gen-30",
+      "min_removed_boundaries": 1,
+      "removed_boundaries": [
+        1
+      ],
+      "replay_edits_a": 1,
+      "replay_edits_b": 0,
+      "replay_passed": true,
+      "replay_winner": "B",
+      "target_winner": "B"
+    },
+    {
+      "baseline_winner": "A",
+      "comparison_id": "gen-31",
+      "min_removed_boundaries": 2,
+      "removed_boundaries": [
+        1,
+        5
+      ],
+      "replay_edits_a": 1,
+      "replay_edits_b": 0,
+      "replay_passed": true,
+      "replay_winner": "B",
+      "target_winner": "B"
+    },
+    {
+      "baseline_winner": "B",
+      "comparison_id": "gen-34",
+      "min_removed_boundaries": 1,
+      "removed_boundaries": [
+        4
+      ],
+      "replay_edits_a": 0,
+      "replay_edits_b": 1,
+      "replay_passed": true,
+      "replay_winner": "A",
+      "target_winner": "A"
+    },
+    {
+      "baseline_winner": "A",
+      "comparison_id": "gen-35",
+      "min_removed_boundaries": 1,
+      "removed_boundaries": [
+        0
+      ],
+      "replay_edits_a": 1,
+      "replay_edits_b": 0,
+      "replay_passed": true,
+      "replay_winner": "B",
+      "target_winner": "B"
+    },
+    {
+      "baseline_winner": "A",
+      "comparison_id": "gen-36",
+      "min_removed_boundaries": 2,
+      "removed_boundaries": [
+        1,
+        6
+      ],
+      "replay_edits_a": 1,
+      "replay_edits_b": 0,
+      "replay_passed": true,
+      "replay_winner": "B",
+      "target_winner": "B"
+    },
+    {
+      "baseline_winner": "B",
+      "comparison_id": "gen-39",
+      "min_removed_boundaries": 1,
+      "removed_boundaries": [
+        1
+      ],
+      "replay_edits_a": 0,
+      "replay_edits_b": 1,
+      "replay_passed": true,
+      "replay_winner": "A",
+      "target_winner": "A"
+    },
+    {
+      "baseline_winner": "A",
+      "comparison_id": "gold-one-01",
+      "min_removed_boundaries": 1,
+      "removed_boundaries": [
+        0
+      ],
+      "replay_edits_a": 1,
+      "replay_edits_b": 0,
+      "replay_passed": true,
+      "replay_winner": "B",
+      "target_winner": "B"
+    },
+    {
+      "baseline_winner": "A",
+      "comparison_id": "gold-one-02",
+      "min_removed_boundaries": 1,
+      "removed_boundaries": [
+        0
+      ],
+      "replay_edits_a": 1,
+      "replay_edits_b": 0,
+      "replay_passed": true,
+      "replay_winner": "B",
+      "target_winner": "B"
+    },
+    {
+      "baseline_winner": "A",
+      "comparison_id": "gold-one-03",
+      "min_removed_boundaries": 1,
+      "removed_boundaries": [
+        0
+      ],
+      "replay_edits_a": 1,
+      "replay_edits_b": 0,
+      "replay_passed": true,
+      "replay_winner": "B",
+      "target_winner": "B"
+    },
+    {
+      "baseline_winner": "A",
+      "comparison_id": "gold-one-04",
+      "min_removed_boundaries": 1,
+      "removed_boundaries": [
+        0
+      ],
+      "replay_edits_a": 1,
+      "replay_edits_b": 0,
+      "replay_passed": true,
+      "replay_winner": "B",
+      "target_winner": "B"
+    },
+    {
+      "baseline_winner": "A",
+      "comparison_id": "gold-two-01",
+      "min_removed_boundaries": 2,
+      "removed_boundaries": [
+        0,
+        2
+      ],
+      "replay_edits_a": 2,
+      "replay_edits_b": 0,
+      "replay_passed": true,
+      "replay_winner": "B",
+      "target_winner": "B"
+    },
+    {
+      "baseline_winner": "A",
+      "comparison_id": "gold-two-02",
+      "min_removed_boundaries": 2,
+      "removed_boundaries": [
+        0,
+        2
+      ],
+      "replay_edits_a": 2,
+      "replay_edits_b": 0,
+      "replay_passed": true,
+      "replay_winner": "B",
+      "target_winner": "B"
+    },
+    {
+      "baseline_winner": "A",
+      "comparison_id": "gold-two-03",
+      "min_removed_boundaries": 2,
+      "removed_boundaries": [
+        0,
+        2
+      ],
+      "replay_edits_a": 2,
+      "replay_edits_b": 0,
+      "replay_passed": true,
+      "replay_winner": "B",
+      "target_winner": "B"
+    },
+    {
+      "baseline_winner": "B",
+      "comparison_id": "gold-two-04",
+      "min_removed_boundaries": 2,
+      "removed_boundaries": [
+        0,
+        2
+      ],
+      "replay_edits_a": 0,
+      "replay_edits_b": 2,
+      "replay_passed": true,
+      "replay_winner": "A",
+      "target_winner": "A"
+    }
+  ],
+  "schema": "werboundary.gate/v1",
+  "seed": 1729
+}

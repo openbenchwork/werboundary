@@ -1,0 +1,4 @@
+{"id": "e1", "reference": "open the door", "hypothesis_a": "open the gate", "hypothesis_b": "open the", "block": "door-demo"}
+{"id": "e2", "reference": "please", "hypothesis_a": "please", "hypothesis_b": "door please", "block": "door-demo"}
+{"id": "e3", "reference": "wait now", "hypothesis_a": "wait now", "hypothesis_b": "wait now", "block": "control-demo"}
+{"id": "e4", "reference": "for me", "hypothesis_a": "for me", "hypothesis_b": "for me", "block": "control-demo"}

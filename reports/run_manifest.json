@@ -1,0 +1,13 @@
+{
+  "canonical_report_sha256_run1": "bc986a1e573991110bc80217182c18c90d07dd8856ead19cc159e28df9a02ed7",
+  "canonical_report_sha256_run2": "bc986a1e573991110bc80217182c18c90d07dd8856ead19cc159e28df9a02ed7",
+  "generated_comparisons": 40,
+  "gold_fixtures": 12,
+  "pinned_versions": {
+    "jiwer": "4.0.0",
+    "rapidfuzz": "3.14.1"
+  },
+  "repeat_equal": true,
+  "schema": "werboundary.manifest/v1",
+  "seed": 1729
+}
